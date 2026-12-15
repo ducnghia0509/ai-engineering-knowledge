@@ -139,11 +139,15 @@ source of truth, and each tool gets a pointer file:
 
 | Tool | Entry point |
 |---|---|
-| OpenAI Codex / generic agents | `AGENTS.md` |
-| Claude Code | `CLAUDE.md` → points to `AGENTS.md` |
+| OpenAI Codex / Codex CLI | reads `AGENTS.md` directly — **no adapter file needed** (keep it under its ~32 KiB default cap; excess is silently truncated) |
+| Claude Code | `CLAUDE.md` → points to `AGENTS.md` (Claude Code now also accepts `AGENTS.md` directly, but the pointer is kept for explicitness) |
 | GitHub Copilot | `.github/copilot-instructions.md` → points to `AGENTS.md` |
 | Gemini CLI | `GEMINI.md` → points to `AGENTS.md` |
 
-See [agents/](agents/) for the actual files. Support and context-loading
-behavior differs per tool — the adapter pattern exists so a rule only needs
-to be corrected once.
+See [agents/README.md](agents/README.md) for the full verified table
+(checked directly against each vendor's own documentation, with source
+links and caveats — including the one case above where this framework's
+original design assumed an adapter file was needed and was wrong about
+it). That verification confirmed file-convention correctness, not actual
+runtime behavior inside each tool — none of Codex, Gemini CLI, or Copilot
+has been run end-to-end against a repo using this framework yet.
