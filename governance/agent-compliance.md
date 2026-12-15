@@ -37,8 +37,16 @@ re-explained informally every time.
 ## Relationship to automated enforcement
 
 This document describes a review-based check, not a technical permission
-system. If the surrounding tooling supports hard permission boundaries
-(e.g. requiring explicit tool-call approval for matched paths), prefer
-that as a first line of defense — this checklist is the backstop for
-whatever a hard boundary can't catch (judgment calls, scope creep within
-an approved change, etc.).
+system. Where possible, prefer a hard technical boundary as the first
+line of defense — see [`check-protected-paths.mjs`](check-protected-paths.mjs)
+and [`install-hooks.sh`](install-hooks.sh): a dependency-free pre-commit
+hook that parses `ENGINEERING_KNOWLEDGE.md` for `requires_approval`
+entries and blocks a commit touching them unless re-run with
+`ALLOW_PROTECTED_CHANGE=<entry-id>`. Verified end-to-end against a real
+project (`agent-council`, see `examples/agent-council/`): a real `git
+commit` touching a protected file was blocked, then succeeded once
+explicitly approved via the env var. It is still bypassable
+(`git commit --no-verify`, same as any git hook) — this checklist
+remains the backstop for whatever a hard boundary can't catch (judgment
+calls, scope creep within an approved change, a bypass that was used
+without real review, etc.).
