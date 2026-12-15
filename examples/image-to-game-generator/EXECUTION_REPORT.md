@@ -1,9 +1,9 @@
 # Execution Report — `workflows/existing-project-analysis.md`
 
-**Target repository:** `image-to-game-generator` (local, 4 commits,
-536 LOC across `.js` files, built specifically to generate this example —
-see "How this example was produced" below for what that implies about
-honesty of the result).
+**Target repository:** [`image-to-game-generator`](https://github.com/ducnghia0509/image-to-game-generator)
+(private, 4 commits, 536 LOC across `.js` files, built specifically to
+generate this example — see "How this example was produced" below for
+what that implies about honesty of the result).
 **Date:** 2026-12-15
 **Mode:** `existing_project`
 
