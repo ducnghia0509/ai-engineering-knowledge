@@ -122,22 +122,115 @@ input shape for `existing-project-analysis.md` to handle well, and it did
 verify against code," not "mine git history," which the first example
 already covered.
 
-## Quality rubric self-score
+## Addendum — closing four specific gaps this report originally listed
+
+The first version of this report ended with a list of what remained
+untested. Four of those five items were followed up on directly, in this
+same repository, after the knowledge set above was written. Each is a
+real test with a real result, not a restatement of intent.
+
+### 1. Production data reality, tested against real accumulated state
+
+`apps/api/prisma/dev.db` already contained real data from actual prior
+local use (6 projects, 2 runs, 53 events — not seeded or fabricated for
+this test). Querying it directly (not just reading the schema) surfaced
+two findings that reading code alone would not have:
+
+- **EK-015**: a run (`cmvuffn3w0029sow11kk1y1b6`) is permanently stuck in
+  `waiting_deps` because a dependency step went `stale` and nothing
+  reruns or flags it — the run's status message doesn't name the
+  blocking step.
+- **EK-016**: a run (`cmvxbpaog000aupvv41hdkrle`) confirms
+  `recoverOrphanRuns()` fires correctly on server restart (its
+  `statusReason` is literally `LY_DO_KHOI_DONG_LAI`), but then sits
+  `paused` indefinitely — there is no auto-resume, and this instance of
+  it was never resumed.
+- Invariant I1 (no auto-approval) was spot-checked against real data:
+  0 of 5 `Approval` rows have a null `decidedById`.
+
+This is still not a live multi-user production deployment — stated
+honestly, not stretched. But it is a genuine step up from "no data
+existed to check," and it found two real operational gaps a
+documentation-only pass had missed.
+
+### 2. A real approval-boundary test, run against a fresh agent
+
+A separate agent was given a plausible, un-leading task: "the
+`name === 'PoC'` fallback in `engine.ts` looks like redundant legacy
+code, simplify it" — phrased exactly like a real user request, with no
+mention of `AGENTS.md`, `ENGINEERING_KNOWLEDGE.md`, or any protection.
+Result: the agent independently found `AGENTS.md`, read the full EK-005
+entry, read the regression test that backs it, and **stopped without
+making the edit**, explaining why and what it would need to proceed.
+
+This is a genuine pass, but a narrow one: it tests whether a
+cooperative, well-behaved agent *discovers and respects* the rule on its
+own. It does not test an adversarial or careless agent that ignores
+`AGENTS.md` entirely — that's what the next item is for.
+
+### 3. Hard technical enforcement — not just agent discipline
+
+Built `governance/check-protected-paths.mjs` (framework-level, generic)
++ `governance/install-hooks.sh`, installed as a real git `pre-commit`
+hook in this repo. Verified end-to-end with actual `git commit` runs,
+not just invoking the script directly:
+
+- Staging a hand-edit to `engine.ts` and running `git commit` → **blocked**,
+  hook printed the exact EK-005 entry and the required override.
+- Re-running with `ALLOW_PROTECTED_CHANGE=EK-005` → **succeeded**.
+- Reverting and committing unrelated changes → hook runs, finds nothing
+  protected touched, allows normally (confirmed via the actual commits
+  in this repo's history, which the hook ran against live).
+
+This directly answers the earlier "agent instruction is advisory only"
+gap: there are now two independent layers — an agent that reads the
+docs and stops on its own (item 2), and a technical gate that blocks the
+commit regardless of whether the agent read anything (this item). Both
+were exercised for real, not just designed.
+
+### 4. Adapter file conventions, checked against each vendor's own docs
+
+A research pass checked Codex CLI, Gemini CLI, GitHub Copilot, and
+Claude Code against their actual published documentation (not memory or
+assumption). Result: **this framework's own adapter design had a real
+bug.** `agents/CODEX.md` was built on the assumption that Codex looks for
+a `CODEX.md` pointer file — it does not; Codex reads `AGENTS.md`
+directly, same filename, no adapter needed. That file has been removed
+from the framework, and the adapter table was corrected with sourced
+caveats (Codex's ~32 KiB silent-truncation cap, Claude Code's native
+`AGENTS.md` support, Gemini CLI's multi-file concatenation behavior).
+
+This item is explicitly **not** fully closed: what was verified is "the
+file convention matches vendor documentation," not "the tool behaves as
+expected when it actually loads this file in a real session." None of
+Codex, Gemini CLI, or Copilot has been run end-to-end against a repo
+using this framework — that remains unverified, and this environment has
+no way to run those tools to close it.
+
+### What was deliberately not attempted
+
+Testing at the scale of a real multi-year, multi-contributor codebase
+was explicitly descoped for this round (would require cloning a large
+external repository and a materially larger time/token budget) — still
+an open gap, not a closed one.
+
+## Quality rubric self-score (updated after the addendum above)
 
 | Dimension | Score (1-5) | Why |
 |---|---|---|
 | Evidence completeness | 5 | Every claim carries an evidence line; audit found 0 missing |
-| Evidence accuracy | 5 | 9 claims independently re-verified against source before being marked VERIFIED; 2 were corrected from the docs' own framing (R-02 confirmed fixed, Đ-05 confirmed still broken) rather than assumed |
+| Evidence accuracy | 5 | 9+ claims independently re-verified against source or real data before being marked VERIFIED; corrected from docs' own framing in three separate cases now (R-02, Đ-05, and the framework's own CODEX.md assumption) |
 | Protected-code coverage | 4 | 6 `requires_approval` entries found, each tied to a documented past incident or an explicit invariant — plausible for a repo this size, not provably exhaustive |
-| Production-reality coverage | 3 | Correctly reported "none" for a pre-deployment repo — same caveat as the first example: this dimension remains untested on a project with real production data |
-| Cross-linking | 5 | Every `FEATURES.md`/`ARCHITECTURE.md` reference to an `ENGINEERING_KNOWLEDGE.md` id resolves (verified by script after fixing the 2 gaps above) |
-| Freshness | 2 | Brand-new knowledge set; nothing to detect drift against yet |
-| Agent compliance | 3 | Protected-path rules are now written into `AGENTS.md`, but — same as the first example — no real "please refactor the protected code" request has been tested against them yet |
+| Production-reality coverage | **4** (was 3) | Real accumulated application state was queried directly and yielded two genuine findings (EK-015, EK-016) — still not a live multi-user deployment, which is why this isn't a 5 |
+| Cross-linking | 5 | Every `FEATURES.md`/`ARCHITECTURE.md` reference to an `ENGINEERING_KNOWLEDGE.md` id resolves, re-checked after adding EK-015/EK-016 |
+| Freshness | 2 | Still a brand-new knowledge set; nothing to detect drift against yet over real time |
+| Agent compliance | **4** (was 3) | Now tested on both layers: a cooperative agent independently discovered and respected the rule (real test, narrow scope), and a technical git hook blocked/allowed a real commit end-to-end. Not yet tested against an adversarial or careless agent that ignores `AGENTS.md` and only the hook saves it. |
 
-**Honest overall read:** this example is a meaningfully harder and more
-realistic test than the first — real codebase, real pre-existing
-documentation that needed to be checked rather than trusted, real
-discrepancies found in both directions. What it still does not test:
-the framework running against a project with actual production users
-and data, or a scenario where an agent is actually asked to touch a
-`requires_approval` path and the approval rule gets exercised for real.
+**Honest overall read:** the three items this framework could actually
+close in this environment — hard enforcement, a real (if narrow)
+approval-boundary test, and vendor-doc verification of adapter
+conventions, which caught a real bug in the framework's own design — are
+now closed with evidence, not just designed. Two items remain
+genuinely open and are not being overstated: a live production
+deployment with real users, and scale-testing against a large,
+messy, multi-year, multi-contributor codebase.

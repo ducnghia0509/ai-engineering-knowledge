@@ -23,12 +23,18 @@ files, 20 test files, no prior git history) — code at
 (private; the generated knowledge documents live in that repo's root,
 not duplicated here). Read [`EXECUTION_REPORT.md`](agent-council/EXECUTION_REPORT.md)
 — this is the stronger validation the first example's report asked for:
-a project the analyzing agent did not write. It also documents two real
-discrepancies found between the project's own docs and its code (one
-claimed-fixed bug confirmed fixed, one still-open bug the docs don't
-claim is fixed, one stale doc claim caught and flagged instead of
-silently "corrected").
+a project the analyzing agent did not write.
+
+Its addendum section closes four follow-up gaps with real tests, not
+just more documentation: production-reality claims checked against real
+accumulated application data (not seeded), a real approval-boundary test
+where a fresh agent independently found the protection and stopped on
+its own, a hard git-hook enforcement layer verified end-to-end with
+actual `git commit` runs, and a vendor-doc verification pass that found
+and fixed a real bug in this framework's own Codex adapter design. Two
+gaps remain open and are stated as such: a live production deployment
+with real users, and scale-testing against a large, messy, multi-year
+codebase.
 
 Add further examples here as the framework gets used elsewhere —
-particularly against a project with real production data and users,
-which neither example above has tested yet.
+particularly against those two remaining gaps.
