@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "knowledge-entry.schema.json",
+  "title": "Knowledge Entry",
+  "description": "One recorded unit of engineering knowledge (a constraint, a historical decision, a protected area, a production-data reality). This is the structured form that backs a human-readable entry in ENGINEERING_KNOWLEDGE.md.",
+  "type": "object",
+  "required": ["id", "category", "statement", "evidence"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable short id, e.g. EK-014, so other documents and PR descriptions can reference it without repeating the full text."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "historical_decision",
+        "failed_approach",
+        "protected_code",
+        "production_data_reality",
+        "external_contract_constraint",
+        "performance_constraint",
+        "security_constraint",
+        "other"
+      ]
+    },
+    "statement": {
+      "type": "string",
+      "description": "The knowledge itself, one to three sentences."
+    },
+    "affected_paths": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "File or directory globs this entry governs. Used by agents to decide when this entry is relevant to a change, and by governance checks to detect drift."
+    },
+    "requires_approval": {
+      "type": "boolean",
+      "default": false,
+      "description": "If true, an agent must not modify affected_paths without explicit human approval, per agents/AGENTS.md."
+    },
+    "evidence": {
+      "$ref": "evidence.schema.json"
+    },
+    "superseded_by": {
+      "type": ["string", "null"],
+      "description": "Id of a newer entry that replaces this one, if any. Entries are not deleted when they become obsolete — they are marked superseded so the history of 'why' survives."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "superseded", "disputed"],
+      "default": "active"
+    }
+  }
+}

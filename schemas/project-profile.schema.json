@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "project-profile.schema.json",
+  "title": "Project Profile",
+  "description": "Identifies which bootstrap mode applies and tracks the overall health of the knowledge set. Produced at the start of workflows/bootstrap-project.md or workflows/existing-project-analysis.md and updated by workflows/synchronize-knowledge.md.",
+  "type": "object",
+  "required": ["mode", "knowledge_set_version"],
+  "properties": {
+    "mode": {
+      "type": "string",
+      "enum": ["existing_project", "new_project"],
+      "description": "existing_project: reverse-engineered and verified from code/data. new_project: structured interview, mostly INFERRED/UNKNOWN until built."
+    },
+    "knowledge_set_version": {
+      "type": "string",
+      "description": "Free-form version/date marker, bumped by synchronize-knowledge.md whenever a template file changes."
+    },
+    "templates_present": {
+      "type": "object",
+      "properties": {
+        "PROJECT_OVERVIEW": { "type": "boolean" },
+        "FEATURES": { "type": "boolean" },
+        "ARCHITECTURE": { "type": "boolean" },
+        "ENGINEERING_KNOWLEDGE": { "type": "boolean" },
+        "DEVELOPMENT_GUIDE": { "type": "boolean" }
+      }
+    },
+    "open_unknowns": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Count of UNKNOWN-status entries across all knowledge documents. Tracked over time as a maturity signal — see governance/knowledge-freshness.md."
+    },
+    "open_conflicts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Count of CONFLICTED-status entries awaiting human resolution."
+    },
+    "last_audit_date": {
+      "type": "string",
+      "format": "date"
+    }
+  }
+}

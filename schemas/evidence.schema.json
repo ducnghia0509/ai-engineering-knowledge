@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "evidence.schema.json",
+  "title": "Evidence",
+  "description": "Describes the confidence and provenance of a single knowledge claim. Every non-trivial entry in ENGINEERING_KNOWLEDGE.md (and other knowledge documents) must attach one of these.",
+  "type": "object",
+  "required": ["status", "source"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["VERIFIED", "CONFIRMED", "INFERRED", "UNKNOWN", "CONFLICTED"],
+      "description": "VERIFIED: directly confirmed by code/test/system behavior. CONFIRMED: a person with authority confirmed it. INFERRED: reasoned from code/data, not directly confirmed. UNKNOWN: explicitly recorded gap. CONFLICTED: two or more sources disagree."
+    },
+    "source": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/sourceRef" },
+      "description": "Where this claim comes from. CONFLICTED entries must list every disagreeing source, not just one."
+    },
+    "claim": {
+      "type": "string",
+      "description": "The knowledge statement this evidence supports, in one sentence."
+    },
+    "recorded_by": {
+      "type": "string",
+      "description": "Who or what recorded this (agent name + session, or human name)."
+    },
+    "recorded_date": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO 8601 date this entry was written or last reviewed."
+    },
+    "review_due": {
+      "type": "string",
+      "format": "date",
+      "description": "Optional. Date after which this claim should be re-verified (e.g. tied to a known upcoming migration)."
+    }
+  },
+  "definitions": {
+    "sourceRef": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["code", "test", "adr", "incident", "commit", "conversation", "human_confirmation", "external_doc", "data_observation"]
+        },
+        "ref": {
+          "type": "string",
+          "description": "Locator: file:line-range, ADR id, incident id, commit sha, PR url, or a short dated note for a conversation."
+        },
+        "note": {
+          "type": "string",
+          "description": "One line of context, e.g. 'confirmed by @alice in PR #482, 2026-03-01'."
+        }
+      }
+    }
+  }
+}
